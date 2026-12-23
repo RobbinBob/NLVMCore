@@ -210,10 +210,13 @@ public class CoasterTrain extends Object
             m_WrappedDistance -= Mathf.TAU;
     }
 
-    public void HandleCars()
+    public void HandleCarsAndBogies()
     {
         float cumulativeOffset = 0.0f;
         Matrix4x4 previousCarMatrix = new Matrix4x4();
+        CarModifierData previousData = null;
+        CoasterCarDescriptor previousDescriptor = null;
+        int bogieIndex = 0; // Reverse will need handling
 
         /*
 
@@ -223,15 +226,152 @@ public class CoasterTrain extends Object
 
         */
 
-
+       TrackPos m_PlacementPos = m_TrackPos.getTrackPosOnCenterRailsWithOffset(0);
         for(int i = 0; i < m_Cars.size(); i++)
         {
                 // Get the current car, add its offset to the next
             ISetableCar car = (ISetableCar)m_Cars.elementAt(i);
             CoasterCarDescriptor descriptor = car.GetDescriptor();
-            HandleCar(car);
+            
+                // Trailered
+            if(descriptor.Mode == 1)
+            {
+                m_PlacementPos = m_PlacementPos.getTrackPosOnCenterRailsWithOffset(0);
+                Matrix4x4 centerMatrix = Matrix4x4.FromNative(m_PlacementPos.getCenterRailsMatrix());
+                Vector3 axisPosition = centerMatrix.TransformVector3One(new Vector3(0, 0.1f, 0));
+                centerMatrix = centerMatrix.SetPosition(axisPosition);
+                Vector3 rearJoint = previousCarMatrix.TransformVector3One(Vector3.FromNative(previousDescriptor.RearJointOffset));
+
+
+                Vector3 forward = axisPosition.Sub(rearJoint).Normalized().Mul(-1);
+                Vector3 up = centerMatrix.GetUp().Normalized();
+                Vector3 right = Vector3.Cross(forward, up).Normalized();
+                Matrix4x4 carMatrix = centerMatrix.SetForward(forward);
+                carMatrix = carMatrix.SetRight(right);
+                carMatrix = carMatrix.SetUp(Vector3.Cross(right, forward).Normalized());
+
+                //System.out.println(centerMatrix);
+
+                //Debug.DrawMatrix(centerMatrix, 0.05f, 1);
+
+                CarModifierData carData = new CarModifierData();
+                carData.SetableCar = car;
+                carData.CarMatrix = carMatrix.GetNative();
+                carData.TrainDistance = descriptor.CarLength;
+                carData.CarOffset = 0;
+
+                ISetableBogie bogie = (ISetableBogie)m_Bogies.elementAt(bogieIndex++);
+                BogieModifierData bogieData = new BogieModifierData();
+                bogieData.SetableBogie = bogie;
+                bogieData.CarMatrix = carData.CarMatrix.dup();
+                bogieData.BogieMatrix = centerMatrix.GetNative();
+                bogieData.TrainDistance = m_Distance;
+                bogieData.BogieOffset = 0;
+                bogieData.WheelRotation = m_Distance;
+
+                m_CarModifier.Run(carData);
+                m_BogieModifier.Run(bogieData);
+
+                m_PlacementPos = m_PlacementPos.getTrackPosOnCenterRailsWithOffset(-descriptor.CarLength);
+
+                previousData = carData;
+                previousDescriptor = descriptor;
+                previousCarMatrix = new Matrix4x4(centerMatrix);
+            }
+                // Front
+            else if(descriptor.Mode == 2)
+            {
+
+                    // Car 1
+                m_PlacementPos = m_PlacementPos.getTrackPosOnCenterRailsWithOffset(0);
+                Matrix4x4 centerMatrix = Matrix4x4.FromNative(m_PlacementPos.getCenterRailsMatrix());
+                Vector3 axisPosition = centerMatrix.TransformVector3One(new Vector3(0, 0.1f, 0));
+                centerMatrix = centerMatrix.SetPosition(axisPosition);
+                //Debug.DrawSphere(axisPosition, 0.05f, Color.Red, 0.15f);
+
+                    // Car 2
+                Matrix4x4 nextCenterMatrix = Matrix4x4.FromNative(m_PlacementPos.getTrackPosOnCenterRailsWithOffset(-descriptor.CarLength).getCenterRailsMatrix());
+                Vector3 nextAxisPosition = nextCenterMatrix.TransformVector3One(new Vector3(0, 0.1f, 0));
+                nextCenterMatrix = nextCenterMatrix.SetPosition(nextAxisPosition);
+                //Debug.DrawSphere(nextAxisPosition, 0.05f, Color.Blue, 0.15f);
+
+                //Debug.DrawLine(axisPosition, nextAxisPosition, 0.05f, Color.Green, 0.05f);
+
+
+                    // Forward is correct
+                Vector3 forward = nextAxisPosition.Sub(axisPosition).Normalized().Mul(-1);
+                //Debug.DrawLine(nextAxisPosition, nextAxisPosition.Add(forward), 0.05f, Color.Orange, 0.15f);
+
+                Vector3 car1Right = Vector3.Cross(forward, centerMatrix.GetUp());
+                Vector3 car1Up = Vector3.Cross(car1Right, forward);
+                Vector3 car2Right = Vector3.Cross(forward, nextCenterMatrix.GetUp());
+                Vector3 car2Up = Vector3.Cross(car2Right, forward);
+
+                Matrix4x4 carMatrix = centerMatrix.SetRight(car1Right);
+                carMatrix = carMatrix.SetUp(car1Up);
+                carMatrix = carMatrix.SetForward(forward);
+
+                Matrix4x4 nextCarMatrix = nextCenterMatrix.SetRight(car2Right);
+                nextCarMatrix = nextCarMatrix.SetUp(car2Up);
+                nextCarMatrix = nextCarMatrix.SetForward(forward);
+
+                //Debug.DrawMatrix(centerMatrix, 0.05f, 0.5f);   
+                //Debug.DrawMatrix(nextCenterMatrix, 0.05f, 0.5f);
+
+                ISetableCar nextCar = (ISetableCar)m_Cars.elementAt(i+1);
+                CoasterCarDescriptor nextDescriptor = car.GetDescriptor();
+
+                CarModifierData carData = new CarModifierData();
+                carData.SetableCar = car;
+                carData.CarMatrix = carMatrix.GetNative();
+                carData.TrainDistance = descriptor.CarLength;
+                carData.CarOffset = 0;
+                m_CarModifier.Run(carData);
+
+                ISetableBogie bogie = (ISetableBogie)m_Bogies.elementAt(bogieIndex++);
+                BogieModifierData bogieData = new BogieModifierData();
+                bogieData.SetableBogie = bogie;
+                bogieData.CarMatrix = carData.CarMatrix.dup();
+                bogieData.BogieMatrix = centerMatrix.GetNative();
+                bogieData.TrainDistance = m_Distance;
+                bogieData.BogieOffset = 0;
+                bogieData.WheelRotation = m_Distance;
+                m_BogieModifier.Run(bogieData);
+
+                carData = new CarModifierData();
+                carData.SetableCar = nextCar;
+                carData.CarMatrix = nextCarMatrix.GetNative();
+                carData.TrainDistance = descriptor.CarLength + nextDescriptor.CarLength;
+                carData.CarOffset = 0;
+                m_CarModifier.Run(carData);
+
+                bogie = (ISetableBogie)m_Bogies.elementAt(bogieIndex++);
+                bogieData = new BogieModifierData();
+                bogieData.SetableBogie = bogie;
+                bogieData.CarMatrix = carData.CarMatrix.dup();
+                bogieData.BogieMatrix = nextCenterMatrix.GetNative();
+                bogieData.TrainDistance = m_Distance;
+                bogieData.BogieOffset = 0;
+                bogieData.WheelRotation = m_Distance;
+                m_BogieModifier.Run(bogieData);
+
+                m_PlacementPos = m_PlacementPos.getTrackPosOnCenterRailsWithOffset((-descriptor.CarLength) + (-nextDescriptor.CarLength));
+                previousData = carData;
+                previousDescriptor = nextDescriptor;
+                previousCarMatrix = new Matrix4x4(nextCenterMatrix);
+                i++;
+            }
+                // Freestanding
+            else
+            {
+
+            }
+
+
+            //HandleCar(car);
         }
     }
+    // Old method which is not used anymore (wireframe fallback)
     public void HandleCar(ISetableCar car)
     {
         m_TrainHandled.getCarMatrix(car.GetCarIndex(), m_CarMatrix);
@@ -244,6 +384,7 @@ public class CoasterTrain extends Object
 
         m_CarModifier.Run(data);
     }
+    // Old method which is not used anymore (wireframe callback)
     public void HandleBogies()
     {
         for(int i = 0; i < m_Bogies.size(); i++)

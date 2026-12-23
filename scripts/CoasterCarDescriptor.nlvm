@@ -24,15 +24,20 @@ public class CoasterCarDescriptor extends Object
     /// <desc>The time(seconds) for the restraints to close.</desc>
     /// </member>
     public float RestraintCloseDuration = 1.0f;
+    /// <member>
+    /// <desc>The length(Metres) of the car.</desc>
+    /// </member>
+    public float CarLength = 1.5f;
 
+    public Vector3 RestraintOpenPosition = Vector3.Zero;
+    public Vector3 RestraintClosePosition = Vector3.Zero;
     public Vector3 RestraintOpenAngle = Vector3.Zero;
     public Vector3 RestraintCloseAngle = Vector3.Zero;
 
-
     public Vector3f RearJointOffset = new Vector3f(0, 0, 0);
     public Vector3f FrontJointOffset = new Vector3f(0, 0, 0);
-    public float CarLength = 0.0f;
     public float[] BogieOffsets = new float[0];
+    public int Mode = 1;
 
     public CoasterCarDescriptor() { }
 }

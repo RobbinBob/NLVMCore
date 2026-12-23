@@ -200,7 +200,7 @@ public final class DoubleBlockAnimationModifier extends AnimationModifier implem
     {
         Train train = data.SetableBogie.GetTrain();
         int index = m_TrainWrapper.GetBogieIndex(data.SetableBogie);
-        if(index == -1) System.throwRuntimeException("Fatal erroe fetching ISetableBogie index");
+        if(index == -1) System.throwRuntimeException("Fatal error fetching ISetableBogie index");
 
         Matrix4x4f matrix = m_TrainWrapper.GetAttachmentMatrix();
         matrix.multRight(m_TrainWrapper.GetBogieOffset(index));

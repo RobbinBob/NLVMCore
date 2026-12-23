@@ -94,8 +94,9 @@ public class TrainHandlerManager extends UpdateableObject
         {
             CoasterTrain handler = (CoasterTrain)m_RegisteredHandlers.elementAt(i);
             handler.UpdateTrainPosition(tick);
-            handler.HandleCars();
-            handler.HandleBogies();
+            //handler.HandleCars();
+            //handler.HandleBogies();
+            handler.HandleCarsAndBogies();
         }
     }
     public void LateUnblockedUpdate() { }

@@ -10,6 +10,9 @@ public class ElementGForceTracker extends GForceTracker
     private SceneObjectElement m_TrackingElement = null;
 
     public bool DisplayForces = true;
+    public bool LocalSpace = true;
+
+    public static float DISPLAY_THRESHOLD = 0.05f;
 
     /// <constructor>
     /// <desc>Creates a new tracker for a SceneObjectElement.</desc>
@@ -35,13 +38,31 @@ public class ElementGForceTracker extends GForceTracker
         SetMatrix(elementMatrix);
         super.Update(tick);
 
+            // World-Space force
         Vector3 forces = GetAverageForce().Mul(-0.5f);
         Vector3 position = elementMatrix.GetPosition();
-        Vector3 rayEnd = position.Add(forces);
 
         Color color = new Color(Mathf.Abs(forces.X), Mathf.Abs(forces.Y), Mathf.Abs(forces.Z));
         if(DisplayForces)
-            Debug.DrawLine(position, rayEnd, tick * 1.2f, color);
+        {
+            Vector3 upVector = LocalSpace ? elementMatrix.TransformVector3Zero(Vector3.Up) : Vector3.Up;
+            float verticalForce = Vector3.Dot(forces, upVector);
+            Vector3 rayEnd = position.Add(upVector.Mul(verticalForce));
+            if (Mathf.Abs(verticalForce) > DISPLAY_THRESHOLD)
+                Debug.DrawLine(position, rayEnd, tick, new Color(0, Mathf.Abs(verticalForce), 0));
+
+            Vector3 rightVector = LocalSpace ? elementMatrix.TransformVector3Zero(Vector3.Right) : Vector3.Right;
+            float lateralForce = Vector3.Dot(forces, rightVector);
+            rayEnd = position.Add(rightVector.Mul(lateralForce));
+                if (Mathf.Abs(lateralForce) > DISPLAY_THRESHOLD)
+            Debug.DrawLine(position, rayEnd, tick, new Color(Mathf.Abs(lateralForce), 0, 0));
+
+            Vector3 forwardVector = LocalSpace ? elementMatrix.TransformVector3Zero(Vector3.Forward) : Vector3.Forward;
+            float longitudinalForce = Vector3.Dot(forces, forwardVector);
+            rayEnd = position.Add(forwardVector.Mul(longitudinalForce));
+                if (Mathf.Abs(longitudinalForce) > DISPLAY_THRESHOLD)
+            Debug.DrawLine(position, rayEnd, tick, new Color(0, 0, Mathf.Abs(longitudinalForce)));
+        }
     }
 }
 /// </class>

@@ -28,6 +28,10 @@ public final class Color extends Object
     /// </member>
     public static final Color Red = new Color(1, 0, 0);
     /// <member>
+    /// <desc>Orange Color (Read Only).</desc>
+    /// </member>
+    public static final Color Orange = new Color(1.0f, 0.5f, 0);
+    /// <member>
     /// <desc>Yellow color (Read Only).</desc>
     /// </member>
     public static final Color Yellow = new Color(1, 1, 0);

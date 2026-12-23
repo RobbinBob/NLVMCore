@@ -127,8 +127,19 @@ public class CoasterCar extends Behaviour implements ISetableCar
 
         Json head = Json.Parse(resource);
         if(!head.HasKey("mode"))
-            Exception.Throw("Car descriptor file missing mode, must include mode 'trailer'");
-    
+            Exception.Throw("Car descriptor file missing mode, must include mode; 'trailer | front | freestanding'");
+        else
+        {
+            String mode = head.Get("mode").GetString();
+            if (mode.equals("trailer"))
+                descriptor.Mode = 1;
+            else if(mode.equals("front"))
+                descriptor.Mode = 2;
+            else if(mode.equals("freestanding"))
+                descriptor.Mode = 3;
+            else
+                Exception.Throw("Invalid mode specified for descriptor '" + mode + "'.");
+        }
             // Implement mode checking later 
 
         if(head.HasKey("cameras"))
@@ -165,6 +176,10 @@ public class CoasterCar extends Behaviour implements ISetableCar
                 descriptor.RestraintCloseAngle = descriptor.RestraintCloseAngle.Mul(Mathf.DegToRad);
             }
         }
+
+        if(head.HasKey("car_length"))
+            descriptor.CarLength = head.Get("car_length").GetFloat();
+
 
         if(head.HasKey("rear_joint_offset"))
         {

@@ -64,9 +64,12 @@ public class RideCameraHandler extends UpdateableObject
 
     public void Update(float tick)
     {
-            // Skip checking nearest cameras if were inside one already
+            // Only consume inputs if were inside ERV
         if(m_ERV.isActive())
         {
+            if(m_ActiveHandler == null)
+             return;
+
             if(Button.isPressed(Button.NEXT_SEAT) && !m_ChangeSeatButton)
             {
                 m_ChangeSeatButton = true;
@@ -140,9 +143,7 @@ public class RideCameraHandler extends UpdateableObject
             m_ERV.setCameraMatrix(m_ERVElement.getAbsoluteMatrix());
         }
         else
-        {
             m_ActiveHandler = null;
-        }
     }
     public void LateUpdate(float tick) {}
     public void LateUnblockedUpdate()
