@@ -1,7 +1,8 @@
 package scripts.audiokit;
 
-import scripts.containers.*;
+import scripts.*;
 import scripts.math.*;
+import scripts.containers.*;
 
 public abstract class AudioEmitterVolume extends AudioEmitter implements IReferenceable
 {
@@ -10,16 +11,6 @@ public abstract class AudioEmitterVolume extends AudioEmitter implements IRefere
 
     private bool m_FadeOutDebounce = false;
     private bool m_FadeInDebounce = false;
-
-    private Color[] colors = new Color[]
-    {
-        Color.Red,
-        Color.Yellow,
-        Color.Green,
-        Color.Cyan,
-        Color.Blue,
-        Color.Magenta
-    };
 
     public void LateUpdate(float tick)
     {
@@ -51,8 +42,6 @@ public abstract class AudioEmitterVolume extends AudioEmitter implements IRefere
             {
                 SpatialSound sound = (SpatialSound)enumerator.Get();
                 sound.SetPosition(soundPosition);
-                sound.SetConstantDistance(100);
-                sound.SetFalloffFactor(0);
             }
             
         }

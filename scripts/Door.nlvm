@@ -105,10 +105,15 @@ public abstract class Door extends Behaviour implements InteractionActionListene
     }
 
 
-    protected void SetInteractionHandlesEnabled(bool enabled)
+    public void SetInteractionHandlesEnabled(bool enabled)
     {
         for(int i = 0; i < m_InteractionHandle.length; ++i)
             m_InteractionHandle[i].setEnabled(enabled);
+    }
+    public void SetInteractionHandlesActive(bool visible)
+    {
+        for(int i = 0; i < m_InteractionHandle.length; ++i)
+            m_InteractionHandle[i].setActive(visible);
     }
 
 
